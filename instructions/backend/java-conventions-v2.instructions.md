@@ -44,6 +44,7 @@ applyTo: "src/main/java/**/*.java"
 - Before writing a new method, helper, client call or utility, search the codebase (same class, its collaborators, shared/common modules and the common libraries) for one that already does the job. Reuse it, even if the call needs a small adaptation at the call site.
 - Do not add methods to shared or common modules (common request/client classes, base classes, shared utils, common libraries) unless the plan names the addition and states why no existing method fits.
 - When a class already has a pattern for a concern — how it calls downstream services, wraps or unwraps responses, null-checks results, maps errors — follow that pattern in new code. Do not introduce a second way of doing the same thing in the same class.
+- When the behaviour being changed already lives in an existing method (the method the current entry point calls), change that method's body. Do not add a parallel method beside it — in the same class, its interface, or the calling controller — that does the same job by another route; it leaves two paths and skips the safeguards on the old one (access checks such as `@PreAuthorize`, validation, logging). If the change needs a new parameter, the plan names that signature change (see Existing contracts and types) and updates every caller.
 - If no existing method fits, say which ones were considered and why they do not fit (in the plan or the phase summary).
 
 ## Existing contracts and types

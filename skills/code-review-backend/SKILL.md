@@ -42,6 +42,16 @@ only when the evidence is visible in the review material.
   result in a given type (e.g. `WrappedResponse`), null-checks the wrapped
   response (`getResponse() != null`), maps errors — and the new code in that
   class does the same job without it, so the existing safeguard is skipped.
+- **Parallel method instead of changing the existing one.** The diff switches a
+  call site from an existing method to a new one that does the same job (the
+  removed line calls the old method, the added line calls the new one), e.g. a
+  controller moving from `getArtifactByDocumentNumber(...)` to a new
+  `getEobByDocumentFileName(...)`. The diff itself is the evidence. Raise it
+  unless the plan's Pre-flight says why the existing method could not be
+  changed (existing callers must keep the old behaviour). Also check the new
+  method keeps every safeguard the old one had — access annotations
+  (`@PreAuthorize`), argument checks, validation; a missing access annotation
+  is a `SECURITY` issue, not only `REUSE`.
 
 Each `REUSE` issue names the new code, the existing method or pattern it should
 use (file and method name, both visible in the material), and the fix.
