@@ -250,6 +250,17 @@ calls downstream, wraps or unwraps the response, null-checks results), the
 step follows that same pattern — name the method it copies in the step's
 constraints.
 
+**Change the existing method; don't add a parallel one.** When behaviour moves
+to a new implementation (e.g. a monolith method that now delegates to a
+microservice) or changes, plan the change inside the existing method its
+callers already use — not a new method beside it in the same class, its
+interface or the calling controller. A parallel method leaves two paths and
+skips the safeguards on the old one (access annotations such as
+`@PreAuthorize`, validation, logging). If the change needs a new parameter,
+name the signature change in Pre-flight and list every caller as an Impacted
+File. A new method is right only for genuinely new behaviour, or when existing
+callers must keep the old behaviour — say which in Pre-flight.
+
 ### 4. Determine plan granularity
 
 Aim for **8–12 steps** for a typical story. Adjust based on size:
@@ -688,6 +699,10 @@ Before showing the plan to the developer, verify:
 - [ ] No step adds a method to a shared/common class unless Pre-flight
       names the existing methods considered and why none fits; steps that
       touch an existing class follow its existing call/response pattern
+- [ ] No step adds a method that does the same job as an existing one in the
+      same class, its interface or the calling controller; moved or changed
+      behaviour is planned inside the existing method, with any signature
+      change named in Pre-flight and every caller an Impacted File
 - [ ] When an endpoint, request or response changes, the OpenAPI file is an
       Impacted File and a step updates it
 - [ ] No step accepts two alternative payload shapes unless an AC asks for
