@@ -7,6 +7,8 @@ TEMPLATE RULES
 - "None found" always names what was searched.
 - Do not add a commit id or branch: the harness records the analysed source
   above section 1 when it publishes this document.
+- Do not write a release scope section: the harness writes it, from the bug
+  report's Release PRs and the "Files the recommended option changes" table.
 - Remove these comment blocks and all <placeholder> text from the output.
 -->
 
@@ -66,6 +68,19 @@ section 11.>
 - **Trade-off:** <...>
 
 **Recommendation:** <which option and why>
+
+### Files the recommended option changes
+
+Every file the recommended option creates or edits, tests included, one row
+each, path in backticks. When the bug report names release pull requests, the
+harness compares this table with the files they changed and flags every file
+outside them for the reviewer. For such a file, the last column says why the
+fix cannot be made inside the release's files. If the fix changes no file,
+write the single line `None.` instead of the table.
+
+| File | Change | Why this file must change |
+|---|---|---|
+| `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
 
 ## 7. Impact analysis (recommended option)
 
@@ -141,7 +156,29 @@ single word `None.` and nothing else here.>
 
 - <assumption made to proceed, or "None.">
 
-## 12. Lead approval
+## 12. Suggested code fix
+
+The change for the recommended option, file by file, in the order of the
+*Files the recommended option changes* table. This document becomes the story
+of the build run that makes the fix: the reviewer may edit this section, and
+the build run makes the change as it is written here.
+
+### `<path>`
+
+- **Change:** <what changes in this file, in words>
+- **Code:** <short before/after snippet where words are not enough; otherwise "Not needed">
+
+## 13. Acceptance criteria
+
+One line per observable, testable result the fix must meet. AC-1 is the bug
+itself no longer happening; then one per regression item that must hold. The
+build run uses these as the story's acceptance criteria, as written; the
+reviewer may edit, add or remove them.
+
+- AC-1: <given the reproduction from section 1, the expected behaviour now happens>
+- AC-2: <a behaviour from section 8 that must still hold>
+
+## 14. Lead approval
 
 To be filled by the reviewer. Leave as is.
 
@@ -151,6 +188,8 @@ To be filled by the reviewer. Leave as is.
 | Fix option chosen | A / B / other | |
 | Impact scope accepted | Yes / No | |
 | Regression scope accepted | Yes / No | |
+| Suggested code fix and acceptance criteria accepted (as edited) | Yes / No | |
+| Release scope decisions made (each flagged file set to Approve or Reject) | Yes / No / Not applicable | |
 | Outstanding risks or exceptions | | |
 
 Reviewed by: <name>, <date>

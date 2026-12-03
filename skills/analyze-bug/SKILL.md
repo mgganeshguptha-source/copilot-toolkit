@@ -4,8 +4,8 @@ description: >
   Analyses a reported bug WITHOUT fixing it. Produces one bug-analysis document:
   the symptom, the execution path, the root cause with file and line, the causes
   ruled out, fix options, an impact analysis of the recommended fix (callers,
-  shared objects, data, other repositories, UI), the regression scope, and what
-  could not be established. Use when a developer shares a bug report, a stack
+  shared objects, data, other repositories, UI), the regression scope, what
+  could not be established, the suggested code fix and acceptance criteria. Use when a developer shares a bug report, a stack
   trace or a log extract and asks why it happens, what a fix would affect, or
   for a root-cause or impact analysis; and when the harness runs its
   bug_analysis phase (analysis mode).
@@ -64,7 +64,8 @@ document, because it looks like the analysis was done.
 ## What this skill never does
 
 - **Never edits** source, test, build or configuration files. Not even an
-  obvious one-line fix.
+  obvious one-line fix. The fix is *described* in the Suggested code fix
+  section; it is made by the build run after review.
 - **Never cites code it did not read.** No file names, line numbers, method
   names or behaviour from memory or from what such code "usually" does.
 - **Never names a root cause the evidence does not support.** See "When the
@@ -141,6 +142,18 @@ One or more options. For each:
 Recommend one and say why. Prefer the smallest change that removes the cause.
 Do not redesign.
 
+Then list **every file the recommended option creates or edits**, tests
+included, in the template's *Files the recommended option changes* table.
+
+**Release scope.** When the bug report has a `Release PRs:` line, the bug was
+found in a release and the harness gives you the files those pull requests
+changed. Prefer a fix inside those files. Where the fix must change a file
+outside them (for example, the defect is in older code the release only started
+calling), keep that file in the table and say in its last column why the fix
+cannot stay inside the release. Do not leave a file out to look in scope: the
+harness compares the table with the release itself and flags every file outside
+it for the reviewer, who approves or rejects each one before the fix is built.
+
 ### 7. Analyse the impact of the recommended option
 
 This is the part teams most often get wrong. Do it by **searching**, not by
@@ -200,6 +213,26 @@ and exact.
 ### 11. Open questions and assumptions
 
 Blocking questions and non-blocking assumptions, kept apart. See below.
+
+### 12. Suggested code fix
+
+The change for the recommended option, file by file, in the order of the
+*Files the recommended option changes* table: what changes, in words, and a
+short before/after snippet where words are not enough. Cite the lines you
+read. This is a proposal for review, written in the document only — still
+never edit the file itself.
+
+### 13. Acceptance criteria
+
+One `- AC-n:` line per observable, testable result. AC-1 is the bug no longer
+happening, stated against the reproduction in section 1. Then one per
+regression item in section 8 that must hold. No template text left in.
+
+**Why these two sections matter.** In the harness, the reviewed document is
+the story of the build run that makes the fix. The build run makes the change
+in section 12 and checks the criteria in section 13, as the reviewer left them.
+The harness does not publish a document missing either section, and does not
+start a build from one whose criteria still hold template text.
 
 ---
 
@@ -321,11 +354,17 @@ hides missing work.
 - [ ] No banned phrase.
 - [ ] Blocking questions use the exact `[NEEDS CLARIFICATION]:` form, or the
       section says `None.` and the marker appears nowhere.
-- [ ] Lead approval section left unfilled.
+- [ ] *Files the recommended option changes* lists every file the fix creates
+      or edits (or says `None.`), each path in backticks, repository-relative;
+      a file outside the release says why.
+- [ ] Suggested code fix covers every file in the files table.
+- [ ] Acceptance criteria: AC-1 is the bug itself; each line is testable; no
+      template text.
+- [ ] Lead approval section left unfilled; no release scope section written.
 - [ ] No source, test, build or configuration file was edited.
 
 ## Output
 
 - **In the harness:** write the single file the harness names. Nothing else.
-- **In the IDE:** write `stories/<story-id>/<story-id>-bug-analysis.md`, where
+- **In the IDE:** write `stories/<story-id>/<story-id>-analysis.md`, where
   `<story-id>` is the bug's tracker id. Ask for the id if it was not given.
