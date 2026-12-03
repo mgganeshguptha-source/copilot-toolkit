@@ -145,6 +145,20 @@ Do not redesign.
 Then list **every file the recommended option creates or edits**, tests
 included, in the template's *Files the recommended option changes* table.
 
+**Where the fix belongs.** BCBSM services are one repo per layer. When the
+execution path leaves this repo (a call to another service, a shared library,
+a contract) and the cause may lie there, ask for that repo: in the harness,
+write `REFERENCE REPO NEEDED: <repo> — <what to check>` for each repo the path
+may need, all in the first pass (you get one more pass, once). The harness
+offers the repos listed in `.harness/repo_list.yaml`, up to its limit (5 by
+default in analysis runs). In the second pass, follow the bug into those repos,
+cite their code as `<owner/name>:path:LINE`, and decide which repo the fix
+belongs in. Give every row of the files table its Repository. When more than
+one repo must change, order the rows provider first and say why in the
+recommendation. Each repo is fixed by its own build run, run in that repo with
+this document as its story; the harness stops a build run in a repo the table
+does not name.
+
 **Release scope.** When the bug report has a `Release PRs:` line, the bug was
 found in a release and the harness gives you the files those pull requests
 changed. Prefer a fix inside those files. Where the fix must change a file
