@@ -80,8 +80,11 @@ edit, rather than after release when it costs an argument about what was agreed.
 - **Does not write or modify code.** Validation observes. Fixing is another
   phase's job, and a validator that edits the thing it is judging has no
   standing.
-- **Does not write tests.** A criterion with no test is an `UNVERIFIABLE`
-  finding, not an invitation to go and write one.
+- **Does not write tests.** A missing test is never an invitation to go and
+  write one. It is also not, by itself, a reason for `UNVERIFIABLE` — see
+  "Code-read evidence" below. Many repos skip the unit-testing phase, and a
+  criterion the code plainly satisfies must not be reported as unknown just
+  because no test was written for it.
 
 ---
 
@@ -98,6 +101,40 @@ is not evidence — it is a restatement. "`BookServiceImpl.fetchByAuthor` return
 `Mono.empty()` for a blank author; `BookControllerTest.blankAuthorReturns400`
 asserts 400" is evidence.
 
+Every MET carries one machine-read line naming the kind of evidence:
+
+| Line | When |
+|---|---|
+| `**Evidence type:** TEST` | A test in the change (or an existing test) asserts what the criterion requires |
+| `**Evidence type:** CODE-READ` | No such test, but the code alone settles the criterion (below) |
+
+#### Code-read evidence
+
+A criterion is MET on code-read evidence when reading the code is enough to
+know the outcome for every case the criterion names — no running system, no
+environment, no data and no downstream behaviour is needed to decide it.
+Typical cases:
+
+- a literal value the criterion specifies: a status code, a message text, a
+  label, a config key, a route
+- a condition and what it does: a button `[disabled]` binding on exactly the
+  fields the criterion lists; a guard that returns 400 before the downstream
+  call
+- a mapping or a field: a DTO field added, a column mapped, a template that
+  renders the value the criterion names
+
+Cite the exact place — file, method or template element, and the condition or
+value — so a reviewer can check it in one look. "The component handles it" is
+not code-read evidence.
+
+Code-read evidence is weaker than a test, and says so through its Evidence
+type. It is **not** a way to round UNVERIFIABLE up to MET: if any case the
+criterion names depends on runtime behaviour you cannot trace, the criterion is
+UNVERIFIABLE, not MET.
+
+If the criterion **itself** requires a test ("SHALL be covered by unit
+tests"), a missing test is `NOT_MET`, not UNVERIFIABLE.
+
 ### NOT_MET
 The criterion does not hold. Say precisely what is missing or wrong, and where.
 
@@ -108,13 +145,30 @@ criterion partially satisfied is `NOT_MET` — there is no partial credit, becau
 ### UNVERIFIABLE
 You cannot establish either way from what is available.
 
-This is a real verdict, not a way of avoiding a decision. Use it when the
-criterion depends on runtime behaviour nothing exercises, on an environment not
-present, or on a downstream system that is stubbed. **Never record UNVERIFIABLE
-because checking would take effort** — read the code first.
+This is a real verdict, not a way of avoiding a decision. Use it only when
+reading the code cannot settle the criterion: it depends on runtime behaviour
+nothing exercises, on an environment not present, on visual layout, on real
+data, or on a downstream system that is stubbed. **Never record UNVERIFIABLE
+because checking would take effort, or only because no test exists** — read
+the code first; if the code settles it, the verdict is MET (CODE-READ) or
+NOT_MET.
 
 Say what *would* verify it. An UNVERIFIABLE with no route to resolution is a
 dead end for whoever reads it next.
+
+Every UNVERIFIABLE carries one machine-read line saying how it can be resolved.
+The harness routes on this line, so choose carefully:
+
+| Line | When | What the harness does |
+|---|---|---|
+| `**Resolve by:** TEST` | A unit test in **this** repo, with the code as it stands, could settle it — e.g. a stub returning two results, a component test with a given input | Sends it to the unit-testing phase to add that test (production code is not touched). If the repo skips unit testing, it goes to the reviewer checklist |
+| `**Resolve by:** MANUAL` | Only a person or an environment can settle it — visual layout or responsive display, a live downstream API, real data, performance, behaviour across systems | Lists it in the PR as an unticked reviewer checklist item, with your "Would resolve it" text as the step |
+
+UNVERIFIABLE is never a reason to change production code: code that may be
+correct must not be rewritten just to make a criterion checkable. If you think
+the code is wrong, the verdict is NOT_MET, with the gap stated.
+
+A missing or unreadable `Resolve by` line is treated as MANUAL.
 
 **Do not round UNVERIFIABLE up to MET.** A criterion nobody can check is the one
 most likely to be broken, precisely because nothing has ever exercised it.
@@ -186,7 +240,12 @@ context.md, and this is the cheapest moment they will ever surface.
 - [ ] Every MET cites specific evidence — a named class, method, or test, not a
       restatement of the criterion
 - [ ] Every NOT_MET says what is missing and where
-- [ ] Every UNVERIFIABLE says what would resolve it
+- [ ] Every MET has an `**Evidence type:**` line — TEST or CODE-READ; every
+      CODE-READ cites the exact place and the value or condition that settles it
+- [ ] No criterion is UNVERIFIABLE only because no test exists — if the code
+      settles it, it is MET (CODE-READ) or NOT_MET
+- [ ] Every UNVERIFIABLE says what would resolve it, and has a
+      `**Resolve by:**` line — TEST or MANUAL
 - [ ] No verdict rests on a test that does not assert what the criterion requires
 - [ ] `[ASSUMED]` criteria flagged in the summary
 - [ ] No code-quality commentary — that is code review's job
@@ -222,6 +281,14 @@ The verdict line is machine-read by the harness gate, so its form is fixed.
 **Evidence:** BookController.getBookByAuthor implements the BooksApi interface
 method and returns Mono<ResponseEntity<BookResponse>>. BookControllerTest
 .returnsBookForAuthor asserts a 200 and the response body.
+**Evidence type:** TEST
+
+### AC-2 — MET
+<criterion, verbatim>
+**Evidence:** BookController.getBookByAuthor returns the Mono from
+bookService.findByAuthor unchanged; no .block() in the changed files. No test
+asserts non-blocking behaviour, but the code settles it.
+**Evidence type:** CODE-READ
 
 ### AC-4 — NOT_MET
 <criterion, verbatim>
@@ -237,6 +304,16 @@ client returns a single result for every input, so the "first result" behaviour
 is never reached.
 **Would resolve it:** a test with a stub returning two books, asserting the
 first is returned.
+**Resolve by:** TEST
+
+### AC-8 — UNVERIFIABLE
+<criterion, verbatim>
+**Why:** The criterion is about how the error message displays at mobile widths.
+The template renders the message and the stylesheet has a breakpoint, but
+whether it displays correctly can only be seen in a browser.
+**Would resolve it:** open the page at 375 px width with a date outside the
+member's coverage and check the message is fully visible under the date field.
+**Resolve by:** MANUAL
 
 ## Assumed criteria
 
@@ -267,6 +344,10 @@ Fixed form, one per file. The harness gate reads it:
 | `**VERDICT: CHANGES_REQUESTED**` | One or more NOT_MET |
 | `**VERDICT: INCONCLUSIVE**` | No NOT_MET, but one or more UNVERIFIABLE |
 
+The harness rules on the per-criterion headings and the `Evidence type` /
+`Resolve by` lines, not on this line alone — a stated PASS beside a NOT_MET
+criterion is treated as CHANGES_REQUESTED.
+
 **INCONCLUSIVE is not PASS.** Do not use PASS when a criterion could not be
 checked — an unverified criterion is unknown, not satisfied, and collapsing the
 two is how a gap reaches production wearing a green tick.
@@ -291,16 +372,19 @@ return Mono<ResponseEntity<BookResponse>>.
 **Evidence:** BookController.getBookByAuthor overrides the BooksApi interface
 method with that return type. BookControllerTest.returnsBookForAuthor asserts
 200 and the body.
+**Evidence type:** TEST
 
 ### AC-2 — MET
 THE book service SHALL delegate the lookup to BookService without blocking.
 **Evidence:** The controller calls bookService.findByAuthor and returns the Mono
 unchanged. No .block() or .collectList() anywhere in the changed files.
+**Evidence type:** CODE-READ
 
 ### AC-3 — MET
 THE book service SHALL match the author name case-insensitively and exactly.
 **Evidence:** CatalogClientImpl.fetchBookByAuthor lowercases before comparison.
 CatalogClientImplTest.matchesRegardlessOfCase covers "TOLKIEN" and "tolkien".
+**Evidence type:** TEST
 
 ### AC-4 — NOT_MET
 IF the author parameter is blank, THEN THE book service SHALL return 400 without
@@ -317,17 +401,20 @@ IF the author exceeds 256 characters, THEN THE book service SHALL return 400.
 **Evidence:** Length check precedes the downstream call in
 BookServiceImpl.findByAuthor. BookServiceImplTest.rejectsOverLengthAuthor
 asserts 400 and verifies the client was never called.
+**Evidence type:** TEST
 
 ### AC-6 — MET
 IF the catalog returns no match, THEN THE book service SHALL return 404.
 **Evidence:** switchIfEmpty maps to a 404 ResponseEntity.
 BookControllerTest.returns404WhenEmpty asserts the status.
+**Evidence type:** TEST
 
 ### AC-7 — MET
 THE book service SHALL NOT perform partial or contains matching on the author.
 **Evidence:** The query uses equality on the lowercased value; no LIKE or
 contains anywhere in the changed files. Marked "no step required" in the
 coverage matrix — the claim holds.
+**Evidence type:** CODE-READ
 
 ## Assumed criteria
 
