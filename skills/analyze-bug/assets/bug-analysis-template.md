@@ -3,7 +3,8 @@
 <!--
 TEMPLATE RULES
 - Keep every section, in this order, with these headings.
-- Cite code as repo/relative/path.ext:LINE. Cite only files that were read.
+- Cite code as repo/relative/path.ext:LINE. Cite code in another repo as
+  <owner/name>:path.ext:LINE. Cite only files that were read.
 - "None found" always names what was searched.
 - Do not add a commit id or branch: the harness records the analysed source
   above section 1 when it publishes this document.
@@ -72,15 +73,19 @@ section 11.>
 ### Files the recommended option changes
 
 Every file the recommended option creates or edits, tests included, one row
-each, path in backticks. When the bug report names release pull requests, the
-harness compares this table with the files they changed and flags every file
-outside them for the reviewer. For such a file, the last column says why the
-fix cannot be made inside the release's files. If the fix changes no file,
-write the single line `None.` instead of the table.
+each: its repository (owner/name, or "this repo") and its path in backticks.
+The fix may belong in another repo than the one analysed; the harness reads
+this table to record where. When more than one repo changes, order the rows by
+repo in the order the repos must be built (provider before consumer). When the
+bug report names release pull requests, the harness compares each row with the
+files the release changed in that repo and flags every file outside them for
+the reviewer; for such a file, the last column says why the fix cannot be made
+inside the release's files. If the fix changes no file, write the single line
+`None.` instead of the table.
 
-| File | Change | Why this file must change |
-|---|---|---|
-| `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
+| Repository | File | Change | Why this file must change |
+|---|---|---|---|
+| <owner/name or this repo> | `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
 
 ## 7. Impact analysis (recommended option)
 
@@ -159,7 +164,7 @@ single word `None.` and nothing else here.>
 ## 12. Suggested code fix
 
 The change for the recommended option, file by file, in the order of the
-*Files the recommended option changes* table. This document becomes the story
+*Files the recommended option changes* table, naming the repo of each file. This document becomes the story
 of the build run that makes the fix: the reviewer may edit this section, and
 the build run makes the change as it is written here.
 
