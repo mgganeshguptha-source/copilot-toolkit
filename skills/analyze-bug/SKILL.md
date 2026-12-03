@@ -141,6 +141,18 @@ One or more options. For each:
 Recommend one and say why. Prefer the smallest change that removes the cause.
 Do not redesign.
 
+Then list **every file the recommended option creates or edits**, tests
+included, in the template's *Files the recommended option changes* table.
+
+**Release scope.** When the bug report has a `Release PRs:` line, the bug was
+found in a release and the harness gives you the files those pull requests
+changed. Prefer a fix inside those files. Where the fix must change a file
+outside them (for example, the defect is in older code the release only started
+calling), keep that file in the table and say in its last column why the fix
+cannot stay inside the release. Do not leave a file out to look in scope: the
+harness compares the table with the release itself and flags every file outside
+it for the reviewer, who approves or rejects each one before the fix is built.
+
 ### 7. Analyse the impact of the recommended option
 
 This is the part teams most often get wrong. Do it by **searching**, not by
@@ -321,7 +333,10 @@ hides missing work.
 - [ ] No banned phrase.
 - [ ] Blocking questions use the exact `[NEEDS CLARIFICATION]:` form, or the
       section says `None.` and the marker appears nowhere.
-- [ ] Lead approval section left unfilled.
+- [ ] *Files the recommended option changes* lists every file the fix creates
+      or edits (or says `None.`), each path in backticks, repository-relative;
+      a file outside the release says why.
+- [ ] Lead approval section left unfilled; no release scope section written.
 - [ ] No source, test, build or configuration file was edited.
 
 ## Output
