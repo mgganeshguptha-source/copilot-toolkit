@@ -230,11 +230,20 @@ Blocking questions and non-blocking assumptions, kept apart. See below.
 
 ### 12. Suggested code fix
 
-The change for the recommended option, file by file, in the order of the
-*Files the recommended option changes* table: what changes, in words, and a
-short before/after snippet where words are not enough. Cite the lines you
-read. This is a proposal for review, written in the document only — still
-never edit the file itself.
+The approach for the recommended option, in words, in the order of the
+*Files the recommended option changes* table: per file, what changes, where
+(method or line) and why. Cite the lines you read.
+
+- **Code only where the exact logic matters**, at most about 15 lines per
+  snippet (a condition, a comparison rule, a mapping). Never whole methods or
+  classes: the build run writes the code against the code as it is then, and
+  long code here costs review time and tokens in every build phase.
+- **Large fix (more than 8 files):** describe it per repo and component, one
+  subsection each, instead of per file. The files table stays complete — it is
+  what the harness checks.
+
+This is a proposal for review, written in the document only — still never
+edit the file itself.
 
 ### 13. Acceptance criteria
 
@@ -371,7 +380,9 @@ hides missing work.
 - [ ] *Files the recommended option changes* lists every file the fix creates
       or edits (or says `None.`), each path in backticks, repository-relative;
       a file outside the release says why.
-- [ ] Suggested code fix covers every file in the files table.
+- [ ] Suggested code fix covers every file in the files table (or, over 8
+      files, every repo and component), in words; any code snippet is short
+      (about 15 lines at most) and only where exact logic matters.
 - [ ] Acceptance criteria: AC-1 is the bug itself; each line is testable; no
       template text.
 - [ ] Lead approval section left unfilled; no release scope section written.

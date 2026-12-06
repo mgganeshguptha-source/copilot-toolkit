@@ -163,15 +163,22 @@ single word `None.` and nothing else here.>
 
 ## 12. Suggested code fix
 
-The change for the recommended option, file by file, in the order of the
-*Files the recommended option changes* table, naming the repo of each file. This document becomes the story
-of the build run that makes the fix: the reviewer may edit this section, and
-the build run makes the change as it is written here.
+The approach for the recommended option, in words, in the order of the
+*Files the recommended option changes* table, naming the repo of each file.
+This document becomes the story of the build run that makes the fix: the
+reviewer may edit this section, and the build run follows the approach written
+here, designing the exact edits against the code as it is then.
 
-### `<path>`
+- Per file: what changes, where (method or line) and why.
+- Code only for a small piece whose exact logic matters, at most about 15 lines
+  per snippet. Never whole methods or classes.
+- More than 8 files: describe the change per repo and component (one
+  subsection each) instead of per file. The files table above stays complete.
 
-- **Change:** <what changes in this file, in words>
-- **Code:** <short before/after snippet where words are not enough; otherwise "Not needed">
+### `<path>` (<repository>)
+
+- **Change:** <what changes, where (method or line), and why, in words>
+- **Code:** <a short snippet only where the exact logic matters (at most ~15 lines); otherwise "Not needed">
 
 ## 13. Acceptance criteria
 
