@@ -87,6 +87,18 @@ inside the release's files. If the fix changes no file, write the single line
 |---|---|---|---|
 | <owner/name or this repo> | `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
 
+### Contract dependencies
+
+One row per repository in the files table. Required when the fix changes more
+than one repository; each repository's build run uses its own row. Write None,
+or the owner/name of the repository whose new or changed contract (API, DTO,
+OpenAPI file, NgRx store) this repository's change needs — a consumer names its
+provider.
+
+| Repository | Requires a new or changed contract from |
+|---|---|
+| <owner/name or this repo> | <None, or owner/name of the provider> |
+
 ## 7. Impact analysis (recommended option)
 
 One row per affected thing. "How found" is the search term or the reference

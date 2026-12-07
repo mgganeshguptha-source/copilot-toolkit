@@ -159,6 +159,13 @@ recommendation. Each repo is fixed by its own build run, run in that repo with
 this document as its story; the harness stops a build run in a repo the table
 does not name.
 
+**Contract dependencies.** After the files table, fill the *Contract
+dependencies* table: one row per repository in the files table, `None` or the
+`owner/name` of the repository whose new or changed contract that repository's
+change needs (a consumer names its provider). Required when the fix spans more
+than one repository: the harness does not publish the document without a filled
+row for each, and each build run's contract check uses its own row.
+
 **Release scope.** When the bug report has a `Release PRs:` line, the bug was
 found in a release and the harness gives you the files those pull requests
 changed. Prefer a fix inside those files. Where the fix must change a file
@@ -380,6 +387,8 @@ hides missing work.
 - [ ] *Files the recommended option changes* lists every file the fix creates
       or edits (or says `None.`), each path in backticks, repository-relative;
       a file outside the release says why.
+- [ ] Contract dependencies: one filled row per repository in the files table
+      (None, or the provider's owner/name).
 - [ ] Suggested code fix covers every file in the files table (or, over 8
       files, every repo and component), in words; any code snippet is short
       (about 15 lines at most) and only where exact logic matters.
