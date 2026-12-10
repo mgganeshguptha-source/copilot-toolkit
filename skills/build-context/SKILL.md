@@ -258,6 +258,15 @@ Every AC carries an identifier so tasks, tests, and validation can cite it.
 - Stories split into several user stories (below): `AC-2.1`, `AC-2.2` — group
   number first, criterion second.
 
+**Repository tags are kept.** A story written by a multi-repository bug
+analysis tags criteria with the repository that delivers them:
+`- AC-1 [repo: dx_mbp-membership-service]: ...`. Copy every tag exactly, right
+after the identifier, and keep the criterion's number. Do not drop, translate
+or move the tag into prose ("Scope note: delivered by ..."): the harness reads
+it to leave another repository's criteria out of this run's acceptance check,
+and checks them in that repository's own run. Do not add tags the story does
+not have. A criterion you derive from a tagged one carries the same tag.
+
 **Identifiers are permanent.** When a story is revised and the context
 regenerated, keep existing ACs on their original numbers, append new ones at the
 end, and mark removed ones `AC-4: [WITHDRAWN]` rather than renumbering. A
@@ -809,6 +818,8 @@ must pass — if any fail, go back to section 4 and ask one more question.
       basis names a story clause or decision, the marker is wrong and comes off
 - [ ] Every AC has a stable identifier (`AC-1`, `AC-2.1`) and no existing
       identifier has been renumbered
+- [ ] Every `[repo: <name>]` tag in the story is copied unchanged onto its AC
+      (right after the identifier); none added that the story lacks
 - [ ] Every AC not traceable to the story, the developer's answers, or an
       instruction file is marked `[ASSUMED]` with its basis stated — and no
       missing dimension of a *requested* behaviour has been marked `[ASSUMED]`
