@@ -199,6 +199,10 @@ itself no longer happening; then one per regression item that must hold. The
 build run uses these as the story's acceptance criteria, as written; the
 reviewer may edit, add or remove them.
 
+Behaviour only - never a build, dependency or configuration change. When the
+fix changes more than one repository, tag every criterion with its repository
+right after the identifier: `- AC-1 [repo: <repository>]: ...`.
+
 - AC-1: <given the reproduction from section 1, the expected behaviour now happens>
 - AC-2: <a behaviour from section 8 that must still hold>
 

@@ -258,6 +258,40 @@ One `- AC-n:` line per observable, testable result. AC-1 is the bug no longer
 happening, stated against the reproduction in section 1. Then one per
 regression item in section 8 that must hold. No template text left in.
 
+**Behaviour only.** An AC says what the system does, observably: a value
+returned, a record stored, an error shown, an existing test still passing. It
+never asks for a build, dependency or configuration change ("module X gets
+JUnit 5 support", "add mockito-core to build.gradle"). Such a change, when it
+is really needed, belongs in section 12 with its evidence — and the build run
+may not be allowed to make it, so the reviewer decides. OP014-41576: AC-7 asked
+for JUnit/Mockito lines in `mpa-data/build.gradle`; the module's tests already
+ran on the root build's `subprojects` block, and the build run halted on a
+change nobody needed.
+
+**Check inherited build configuration before proposing any build change.** A
+module's own build file is rarely the whole story: Gradle root `subprojects` /
+`allprojects` blocks and convention plugins, Maven parent POMs and
+`dependencyManagement` supply test dependencies and test-runner set-up to every
+module. Read them, cite the lines, and propose no change when the module's
+tests already have what they need. Never copy another module's build block
+"to match" without that evidence.
+
+**Tag every criterion with its repository when the fix spans more than one.**
+When the files table (section 12's recommended option) has more than one
+Repository, the same document becomes the story for each repository's build
+run, and each run checks only its own criteria. Write the repository right
+after the identifier, using the name from the files table:
+
+```
+- AC-1 [repo: dx_mbp-membership-service]: For a contract with two members ...
+- AC-2 [repo: dx_mpa-harness]: On the legacy overlay path, the same twins get ...
+```
+
+Every AC gets one tag — split a criterion that needs both repositories into one
+per repository. A criterion with no tag is treated as belonging to whichever
+repository runs the story, so in a multi-repo document leave none untagged.
+A single-repository fix needs no tags.
+
 **Why these two sections matter.** In the harness, the reviewed document is
 the story of the build run that makes the fix. The build run makes the change
 in section 12 and checks the criteria in section 13, as the reviewer left them.
@@ -394,6 +428,11 @@ hides missing work.
       (about 15 lines at most) and only where exact logic matters.
 - [ ] Acceptance criteria: AC-1 is the bug itself; each line is testable; no
       template text.
+- [ ] No AC asks for a build, dependency or configuration change; any build
+      change proposed in section 12 cites the inherited build configuration
+      (root `subprojects`/`allprojects`, parent POM) that shows it is needed.
+- [ ] Multi-repository fix: every AC carries `[repo: <name>]` with a name from
+      the files table, and each repository has at least one AC.
 - [ ] Lead approval section left unfilled; no release scope section written.
 - [ ] No source, test, build or configuration file was edited.
 
