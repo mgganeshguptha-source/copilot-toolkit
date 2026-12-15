@@ -79,6 +79,7 @@ copilot-toolkit/
 │       ├── build-copilot-instructions-mobile-frontend/            [workflow — scan Ionic repo → fill copilot-instructions.md]
 │       ├── analyze-microservice/                                  [workflow — recursive dependency trace → analysis document]
 │       ├── analyze-bug/                                           [workflow — bug report + evidence → root-cause and impact analysis document, no fix]
+│       ├── analyze-story/                                         [workflow — feature story → repos it changes, build order inputs, per-repo ACs; no code]
 │       ├── sequence-diagram-microservice/                         [workflow — recursive trace → Mermaid sequence diagram]
 │       ├── review-angular-code/                                   [checklist — review Angular changes (RxJS, NgRx, control flow, null safety…) → findings]
 │       ├── code-review-backend/                                   [checklist — reuse of existing methods, class patterns, backend standards → [ISSUE] (REUSE) lines]
