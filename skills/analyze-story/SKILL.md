@@ -10,8 +10,8 @@ description: >
   implementation per repository, and acceptance criteria tagged with the
   repository that delivers each. Use when a developer asks which repos a story
   touches, how to split a story across repos, or for an impact analysis of a
-  story; and when the harness runs its bug_analysis phase for a story marked
-  "**Analysis type:** story" (analysis mode).
+  story; and when the harness runs its bug_analysis phase with
+  mode: story-analysis.
 
   EVIDENCE FIRST. Every statement about the code cites a file and line that was
   actually read. Every "nothing else uses this" names the search that showed it.
