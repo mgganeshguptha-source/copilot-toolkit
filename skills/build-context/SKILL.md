@@ -254,9 +254,35 @@ partial or contains matching.* An unstated exclusion gets implemented anyway.
 
 Every AC carries an identifier so tasks, tests, and validation can cite it.
 
-- Flat stories: `AC-1`, `AC-2`, `AC-3` …
+- **The story already numbers its criteria: keep its numbers.** Every story
+  criterion appears here under the same number with the same meaning. Rule 1 often
+  forces a split; split *inside* the number, never into new ones:
+
+  ```
+  STORY  AC-3: For a carved-out group, by table or by name, the value is the raw name.
+         AC-4: For manager X the value is x.
+
+  BAD    AC-3: IF the group is in the table, THEN ... SHALL return the raw name.
+         AC-4: IF the group name is set, THEN ... SHALL return the raw name.
+         AC-5: WHEN the manager is X, ... SHALL return x.      <- story AC-4 is now AC-5
+
+  GOOD   AC-3.1: IF the group is in the table, THEN ... SHALL return the raw name.
+         AC-3.2: IF the group name is set, THEN ... SHALL return the raw name.
+         AC-4: WHEN the manager is X, ... SHALL return x.
+  ```
+
+  When AC-3 is split, do not also write a plain `AC-3`. Splitting `AC-2.1` gives
+  `AC-2.1.1`, `AC-2.1.2`. A criterion you add takes the next number after the
+  story's highest.
+- The story does not number them, flat story: `AC-1`, `AC-2`, `AC-3` …
 - Stories split into several user stories (below): `AC-2.1`, `AC-2.2` — group
   number first, criterion second.
+
+**This list replaces the story's.** Every later phase works from the criteria in
+this file only; the story's own list is no longer shown to them. The harness
+checks that each numbered story criterion is here and sends the context back when
+one is missing. If you think a story criterion should not be built, raise it under
+the clarification rules; never leave it out or mark it `[WITHDRAWN]` yourself.
 
 **Repository tags are kept.** A story written by a multi-repository bug
 analysis tags criteria with the repository that delivers them:
@@ -818,6 +844,9 @@ must pass — if any fail, go back to section 4 and ask one more question.
       basis names a story clause or decision, the marker is wrong and comes off
 - [ ] Every AC has a stable identifier (`AC-1`, `AC-2.1`) and no existing
       identifier has been renumbered
+- [ ] Every numbered criterion of the story is here under its own number and with
+      its own meaning, split only as `AC-3.1`, `AC-3.2`; added ones come after the
+      story's highest number
 - [ ] Every `[repo: <name>]` tag in the story is copied unchanged onto its AC
       (right after the identifier); none added that the story lacks
 - [ ] Every AC not traceable to the story, the developer's answers, or an
@@ -891,7 +920,7 @@ threshold would be a gate that never fires — which is worse than no gate,
 because the log then looks like assurance. The hard stops stay where they are:
 `[NEEDS CLARIFICATION]`, the `[ASSUMED]` one-third cap, and feasibility below.
 
-Deduct honestly. A context scoring 100/100 on a thin story is a worse artifact
+Deduct honestly. A context scoring 120/120 on a thin story is a worse artifact
 than one scoring 70 with the weak dimensions named, because the second tells a
 developer where to look.
 
@@ -1126,7 +1155,7 @@ After writing the file, tell the developer:
 > Review the [ASSUMED] criteria in Section 9 — I added those; the story
 > didn't ask for them. Confirm or delete each one before building.
 >
-> Story Quality Score: NN/100. Feasibility: GO / NO_GO.
+> Story Quality Score: NN/120. Feasibility: GO / NO_GO.
 > A NO_GO means this repo cannot build the story as written — re-scope it,
 > sequence it behind the work that adds the missing piece, or move it to the
 > service that owns the concern.

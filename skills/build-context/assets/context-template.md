@@ -63,7 +63,9 @@ three preconditions.
 The system name is the component in the reader's language — *the owner search
 endpoint*, *the booking form* — never a class or file name.
 
-**2. Stable identifiers.** `AC-1`, `AC-2` … flat; `AC-2.1`, `AC-2.2` when the
+**2. Stable identifiers.** When the story numbers its criteria, keep each number
+and its meaning; split one only as `AC-3.1`, `AC-3.2`, and number your own after
+the story's highest. Otherwise `AC-1`, `AC-2` … flat; `AC-2.1`, `AC-2.2` when the
 story is split into several user stories. On regeneration, never renumber:
 append new ones, mark removed ones `AC-4: [WITHDRAWN]`.
 
