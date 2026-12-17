@@ -179,7 +179,18 @@ most likely to be broken, precisely because nothing has ever exercised it.
 
 ### 1. Extract every criterion
 
-Read the newest `context.md`. Take every AC verbatim with its identifier.
+When the harness gives you an ACCEPTANCE CRITERIA list in the prompt, that is the
+list: rule on exactly those ids, with the ids exactly as written. Otherwise read
+the newest `context.md` and take every AC verbatim with its identifier.
+
+**Never take criteria or numbers from the story.** The context file may split a
+story criterion, so the story's AC-4 and the context's AC-4 can be different
+requirements. A verdict under the wrong number marks a criterion as checked that
+nobody checked.
+
+**A re-check names only some criteria.** When the prompt says RE-CHECK, rule on the
+ids it lists and no others; the harness keeps the verdicts you gave before and adds
+these to them.
 
 Note the markers:
 
@@ -235,7 +246,8 @@ context.md, and this is the cheapest moment they will ever surface.
 
 ### 5. Preflight before writing
 
-- [ ] Every non-withdrawn AC in context.md has exactly one verdict
+- [ ] Every id in the harness's list (or, without one, every non-withdrawn AC in
+      context.md) has exactly one verdict — count the headings against the list
 - [ ] Every AC id matches context.md exactly — none reworded, merged or invented
 - [ ] Every MET cites specific evidence — a named class, method, or test, not a
       restatement of the criterion
