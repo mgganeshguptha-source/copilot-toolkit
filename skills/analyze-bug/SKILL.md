@@ -1,7 +1,8 @@
 ---
 name: analyze-bug
 description: >
-  Analyses a reported bug WITHOUT fixing it. Produces one bug-analysis document:
+  Analyses a reported bug WITHOUT fixing it. Produces one bug-analysis document
+  that opens with a VERDICT (Defect / Not a defect / Not established), then:
   the symptom, the execution path, the root cause with file and line, the causes
   ruled out, fix options, an impact analysis of the recommended fix (callers,
   shared objects, data, other repositories, UI), the regression scope, what
@@ -16,6 +17,10 @@ description: >
   NO GUESSING. When the evidence does not establish the root cause, the skill
   says so and asks for the specific evidence it needs. A plausible root cause
   that is wrong costs more than a question.
+
+  NO INVENTED FIX. When the code is correct and evidence shows the cause is
+  elsewhere (data, environment, config, a downstream service, or behaviour the
+  requirement asks for), the verdict is Not a defect and no fix is proposed.
 
   NO FIX. The skill never edits source, tests, build or configuration files.
   A person reviews the analysis; the fix is made afterwards, from the approved
@@ -70,6 +75,9 @@ document, because it looks like the analysis was done.
   names or behaviour from memory or from what such code "usually" does.
 - **Never names a root cause the evidence does not support.** See "When the
   evidence is not enough".
+- **Never invents a fix to fill the template.** No defensive check, extra
+  validation or logging change proposed as "the fix" when the verdict is not
+  Defect. See "The verdict".
 - **Never fills the Lead approval section.** The reviewer does.
 - **Never writes a commit id or branch name.** In the harness these are recorded
   by the harness. Outside it, ask the developer.
@@ -129,6 +137,13 @@ List the other causes a competent developer would suspect for this symptom, and
 for each one say why the evidence rules it out, with a citation (code or log
 line). If the evidence cannot separate two causes, do not pick one: keep both
 as open, and ask for the evidence that would separate them.
+
+### 5a. Decide the verdict
+
+Write the template's **Verdict** section now, by the rules in "The verdict"
+below. Steps 6 to 8, 12 and 13 apply only to a **Defect**. For the other two
+verdicts write `Not applicable — verdict is <verdict>.` in those sections,
+`None.` under the files table, and fill the verdict's own items instead.
 
 ### 6. Describe the fix options
 
@@ -300,6 +315,58 @@ start a build from one whose criteria still hold template text.
 
 ---
 
+## The verdict
+
+Every document opens with one of three verdicts. Decide it from the evidence,
+in this order:
+
+1. Does the evidence show the failing path? No → **Not established**.
+2. Is the code wrong for valid input in a correct environment? Yes → **Defect**.
+3. Does supplied evidence prove the input, environment, configuration or a
+   downstream service is wrong — or that the behaviour is what the
+   requirement asks for? Yes → **Not a defect**.
+4. Anything short of proof either way → **Not established**.
+
+| Verdict | Write it when | Required in the document |
+|---|---|---|
+| **Defect** | The code is wrong for valid input. | Root cause chain symptom → path → defective line, each link cited; fix options, files table, impact, regression, suggested fix, acceptance criteria. |
+| **Not a defect** | The code is correct, **and** supplied evidence proves the cause is outside it. | `Reason:` exactly one of `data`, `environment`, `config`, `downstream service`, `as designed`. The code cited as handling the reported input correctly, plus the outside evidence: the log line, the payload field, the configuration value, or — for `as designed` — the requirement or AC that defines the behaviour. Who owns the next step. Files table `None.`; no fix, no acceptance criteria. |
+| **Not established** | The evidence cannot decide. | Root cause section: the paths checked (cited), "No defect found in the paths above", every cause still open (code causes included) and why the evidence cannot decide. The **Evidence that would settle it** table. Files table `None.`; no fix, no acceptance criteria. |
+
+**Rules that decide the hard cases**
+
+- **Code that only reads as correct is not "Not a defect".** Without outside
+  evidence the verdict is Not established. "Not a defect" needs proof that the
+  cause is elsewhere, just as "Defect" needs proof that the code is wrong.
+- **Not established is not a finding that the code is correct.** Say exactly
+  which paths were checked. A code cause outside them, or one that only certain
+  data triggers, is still open: list it.
+- **Bad data the code should have handled is a Defect.** If the contract
+  (OpenAPI, DTO, requirement) allows the value — a nullable field, an empty
+  list — and the code fails on it, the code is wrong. If the contract forbids
+  the value, it is Not a defect (data). The contract decides; cite it.
+- **Configuration.** A wrong value in one environment, with the repository's
+  value correct → Not a defect (config). A wrong default in the repository →
+  Defect.
+- **"Cannot reproduce" is Not established.** This skill does not run the code.
+  Ask for the evidence that the failure happens (exact data, timestamp,
+  environment, version).
+- **Two causes fit → Not established.** Never pick the likelier one.
+
+**The Evidence that would settle it table** (Not established only). One row per
+open cause:
+
+- **Evidence to supply** — specific: "the ERROR log lines for the failing
+  GET /owners/{id} request", "the request payload", "the value of
+  `client.timeout` in UAT". Never "more information".
+- **Where to get it** — the log source, environment or screen.
+- **What it settles** — the verdict each outcome produces: "empty `lastName` →
+  Not a defect (data); present → Defect at `OwnerMapper.java:12`".
+- **If not available** — what to capture the next time it happens (log lines to
+  add, fields to record).
+
+---
+
 ## Evidence rules
 
 - Cite as `repo/relative/path.ext:LINE` (or `:START-END`). One citation per
@@ -326,7 +393,9 @@ Do not guess. The analysis is blocked when any of these holds:
 - Two or more causes fit and the evidence cannot separate them.
 - The failing path leaves this repository before the failure.
 
-Write each blocking gap as one line in the open questions section:
+The verdict is then **Not established**. Fill the *Evidence that would settle
+it* table (see "The verdict"), and write each blocking gap as one line in the
+open questions section:
 
 ```
 [NEEDS CLARIFICATION]: <the specific evidence or answer needed, and what it would settle>
@@ -351,12 +420,25 @@ configuration matches `application.yml`") go under Assumptions, plainly stated.
 ### Interactive mode (IDE chat)
 
 Ask the developer the blocking questions, one at a time, and continue when they
-answer. Record each answer in the document.
+answer. Record each answer in the document. If the developer cannot supply the
+evidence, write the document in its **final form** (below).
 
 ### Non-interactive / CI mode (the harness)
 
 Ask nothing. Write the `[NEEDS CLARIFICATION]:` lines and write the file. The
 harness halts on them and the reporter adds the evidence to the bug report.
+
+### Final form of Not established
+
+When the evidence cannot be supplied — the bug report has a line
+`Evidence unavailable: <what, and why>`, the developer says so in the IDE, or
+the harness says the clarification-round limit is reached — do not ask again.
+Write the verdict **Not established**, `None.` under blocking questions, no
+`[NEEDS CLARIFICATION]` line anywhere, and every open item in the *Evidence that
+would settle it* table, including what to capture next time. The document is
+published for the lead to decide: close the bug, raise a story for the extra
+logging, or keep it open. A Defect or Not a defect verdict still needs its full
+proof; the final form never lowers that bar.
 
 ---
 
@@ -408,7 +490,15 @@ hides missing work.
 ## Preflight — before writing the file
 
 - [ ] Every section of the template is present, in order, with its heading.
-- [ ] Root cause links symptom → path → defect, with a citation at each link.
+- [ ] The Verdict section states exactly one of Defect / Not a defect / Not
+      established, decided by the rules in "The verdict".
+- [ ] Not a defect: a `Reason:` from the list, the code cited as correct AND
+      the outside evidence cited; files table `None.`; no invented fix.
+- [ ] Not established: paths checked, open causes (code ones included), and a
+      filled *Evidence that would settle it* table; files table `None.`.
+- [ ] Steps 6–8, 12 and 13 filled only for a Defect; otherwise
+      `Not applicable — verdict is <verdict>.`
+- [ ] Defect: root cause links symptom → path → defect, with a citation at each link.
 - [ ] Every citation is to a file read in this session.
 - [ ] Every symbol the recommended fix touches has an impact entry or an
       explicit "none found (searched …)".
