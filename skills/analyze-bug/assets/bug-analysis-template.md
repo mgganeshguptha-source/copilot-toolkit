@@ -11,6 +11,24 @@ TEMPLATE RULES
 - Do not write a release scope section: the harness writes it, from the bug
   report's Release PRs and the "Files the recommended option changes" table.
 - Remove these comment blocks and all <placeholder> text from the output.
+- Sections 6, 7, 8, 12 and 13 are for a Defect only. For Not a defect or Not
+  established write "Not applicable — verdict is <verdict>." in each, and
+  "None." under "Files the recommended option changes".
+-->
+
+## Verdict
+
+- **Verdict:** <Defect / Not a defect / Not established>
+- **Reason:** <Not a defect only: data / environment / config / downstream service / as designed; otherwise "Not applicable">
+- **Basis:** <one or two sentences with the decisive citation: the defective line; or the correct code plus the outside evidence (log line, payload field, config value, requirement); or why the evidence cannot decide>
+- **Next step owner:** <who acts next: this team (fix), data team, operations, the other service's team, product (change request), or the reporter (evidence)>
+
+<!--
+Defect: the code is wrong for valid input, proven by a cited chain.
+Not a defect: the code is correct AND supplied evidence proves the cause is
+outside it. Code that only reads as correct is not enough.
+Not established: anything short of proof either way. Not a finding that the
+code is correct. Fill "Evidence that would settle it" in section 11.
 -->
 
 ## 1. Symptom
@@ -42,8 +60,12 @@ From the entry point to the failure, one step per line.
 - **Trigger:** <the data or sequence that makes the defect show>
 - **Why it produces the symptom:** <symptom → path → defect, each link cited>
 
-<If not established: write "Not established." then the candidate causes and
-what evidence would settle it. Do not choose one.>
+<If not established: write "Not established.", then the paths checked (cited),
+"No defect found in the paths above", every cause still open (code causes
+included) and why the evidence cannot decide. Do not choose one.>
+<If not a defect: write "No defect.", the lines that handle the reported input
+correctly, and the outside cause with its evidence (or, for "as designed", the
+requirement or AC that defines the behaviour).>
 
 ## 5. Alternatives ruled out
 
@@ -172,6 +194,15 @@ single word `None.` and nothing else here.>
 ### Assumptions
 
 - <assumption made to proceed, or "None.">
+
+### Evidence that would settle it
+
+<Verdict Not established only; otherwise write "Not applicable." One row per
+open cause. "What it settles" names the verdict each outcome would produce.>
+
+| Open cause | Evidence to supply | Where to get it | What it settles | If not available, capture next time |
+|---|---|---|---|---|
+| <cause> | <exact log lines / payload / config value> | <log source, environment, screen> | <outcome → verdict, e.g. empty → Not a defect (data); present → Defect at path:line> | <log lines or fields to add> |
 
 ## 12. Suggested code fix
 
