@@ -95,7 +95,7 @@ section 11.>
 ### Files the recommended option changes
 
 Every file the recommended option creates or edits, tests included, one row
-each: its repository (owner/name, or "this repo") and its path in backticks.
+each: its repository (owner/name, never "this repo") and its path in backticks.
 The fix may belong in another repo than the one analysed; the harness reads
 this table to record where. When more than one repo changes, order the rows by
 repo in the order the repos must be built (provider before consumer). When the
@@ -107,7 +107,7 @@ inside the release's files. If the fix changes no file, write the single line
 
 | Repository | File | Change | Why this file must change |
 |---|---|---|---|
-| <owner/name or this repo> | `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
+| <owner/name> | `<path>` | <new / edit: what changes> | <reason; for a file outside the release, why the fix cannot stay inside it> |
 
 ### Contract dependencies
 
@@ -119,7 +119,7 @@ provider.
 
 | Repository | Requires a new or changed contract from |
 |---|---|
-| <owner/name or this repo> | <None, or owner/name of the provider> |
+| <owner/name> | <None, or owner/name of the provider> |
 
 ## 7. Impact analysis (recommended option)
 
@@ -218,7 +218,7 @@ here, designing the exact edits against the code as it is then.
 - More than 8 files: describe the change per repo and component (one
   subsection each) instead of per file. The files table above stays complete.
 
-### `<path>` (<repository>)
+### `<path>` (<owner/name>)
 
 - **Change:** <what changes, where (method or line), and why, in words>
 - **Code:** <a short snippet only where the exact logic matters (at most ~15 lines); otherwise "Not needed">
@@ -232,7 +232,8 @@ reviewer may edit, add or remove them.
 
 Behaviour only - never a build, dependency or configuration change. When the
 fix changes more than one repository, tag every criterion with its repository
-right after the identifier: `- AC-1 [repo: <repository>]: ...`.
+right after the identifier: `- AC-1 [repo: <owner/name>]: ...`,
+the analysed repository included - never "this repo".
 
 - AC-1: <given the reproduction from section 1, the expected behaviour now happens>
 - AC-2: <a behaviour from section 8 that must still hold>

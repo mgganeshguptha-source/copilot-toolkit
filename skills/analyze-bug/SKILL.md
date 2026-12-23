@@ -298,9 +298,15 @@ run, and each run checks only its own criteria. Write the repository right
 after the identifier, using the name from the files table:
 
 ```
-- AC-1 [repo: dx_mbp-membership-service]: For a contract with two members ...
-- AC-2 [repo: dx_mpa-harness]: On the legacy overlay path, the same twins get ...
+- AC-1 [repo: BCBSM/dx_mbp-membership-service]: For a contract with two members ...
+- AC-2 [repo: BCBSM/dx_mpa-harness]: On the legacy overlay path, the same twins get ...
 ```
+
+**Name every repository, this one included.** Write `owner/name` in every
+Repository column, `[repo: ...]` tag and heading - never "this repo". The
+document is copied to the other repositories, where "this repo" would mean
+another one. The harness gives this repository's name in its prompt; in the IDE
+take it from `git remote get-url origin`.
 
 Every AC gets one tag — split a criterion that needs both repositories into one
 per repository. A criterion with no tag is treated as belonging to whichever
@@ -523,6 +529,7 @@ hides missing work.
       (root `subprojects`/`allprojects`, parent POM) that shows it is needed.
 - [ ] Multi-repository fix: every AC carries `[repo: <name>]` with a name from
       the files table, and each repository has at least one AC.
+- [ ] No tag, table cell or heading says "this repo"; each names `owner/name`.
 - [ ] Lead approval section left unfilled; no release scope section written.
 - [ ] No source, test, build or configuration file was edited.
 
