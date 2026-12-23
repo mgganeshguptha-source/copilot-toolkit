@@ -187,7 +187,7 @@ repository and component instead; the files table stays complete.
 
 ### 13. Acceptance criteria
 
-One `- AC-n [repo: <repository>]:` line per observable, testable result.
+One `- AC-n [repo: <owner/name>]:` line per observable, testable result.
 **Every criterion carries exactly one repository tag**, using a name from the
 files table; split a criterion that needs two repositories into one per
 repository (for example the API returns the flag / the screen shows the banner
@@ -196,9 +196,15 @@ acceptance criterion of the story is covered. Behaviour only — never a build,
 dependency or configuration change.
 
 ```
-- AC-1 [repo: dx_mpa]: The eligibility response carries rxCoverage=true for a member with prescription coverage.
-- AC-2 [repo: dx_mpa_responsive]: A member with prescription coverage sees the Rx banner on the Referrals & Prior Auth page.
+- AC-1 [repo: BCBSM/dx_mpa]: The eligibility response carries rxCoverage=true for a member with prescription coverage.
+- AC-2 [repo: BCBSM/dx_mpa_responsive]: A member with prescription coverage sees the Rx banner on the Referrals & Prior Auth page.
 ```
+
+**Name every repository, this one included.** Write `owner/name` in every
+Repository column, `[repo: ...]` tag and heading - never "this repo". The
+document is copied to the other repositories, where "this repo" would mean
+another one. The harness gives this repository's name in its prompt; in the IDE
+take it from `git remote get-url origin`.
 
 ---
 
@@ -285,6 +291,7 @@ reuse it; a plain hard-coded URL is a finding to raise, not a solution.
 - [ ] Every repository in the files table has a row in Repositories, a row in
       Contract dependencies and at least one AC.
 - [ ] Every AC carries exactly one `[repo: <name>]` tag from the files table.
+- [ ] No tag, table cell or heading says "this repo"; each names `owner/name`.
 - [ ] Files table rows ordered provider before consumer, each path in
       backticks, repository-relative.
 - [ ] Every citation is to a file read in this session.

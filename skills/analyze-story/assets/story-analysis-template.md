@@ -37,7 +37,7 @@ From the entry point to where the data comes from, one step per line.
 
 | Repository | What it delivers for this story | Evidence |
 |---|---|---|
-| <owner/name or this repo> | <its part> | `<path:line>` |
+| <owner/name> | <its part> | `<path:line>` |
 
 ## 5. Alternatives ruled out
 
@@ -69,7 +69,7 @@ file, write the single line `None.` instead of the table.
 
 | Repository | File | Change | Why this file must change |
 |---|---|---|---|
-| <owner/name or this repo> | `<path>` | <new / edit: what changes> | <reason> |
+| <owner/name> | `<path>` | <new / edit: what changes> | <reason> |
 
 ### Contract dependencies
 
@@ -80,7 +80,7 @@ the build order from these rows.
 
 | Repository | Requires a new or changed contract from |
 |---|---|
-| <owner/name or this repo> | <None, or owner/name of the provider> |
+| <owner/name> | <None, or owner/name of the provider> |
 
 ## 7. Impact analysis (recommended option)
 
@@ -124,7 +124,7 @@ read", or "No contract surface is touched.">
 
 | Repository | File | Symbols |
 |---|---|---|
-| <repository> | `<path>` | <class, methods, fields> |
+| <owner/name> | `<path>` | <class, methods, fields> |
 
 ## 11. Open questions and assumptions
 
@@ -145,7 +145,7 @@ per file. This document becomes the story of each repository's build run: the
 reviewer may edit this section, and each build run follows its own
 repository's part.
 
-### <repository>
+### <owner/name>
 
 #### `<path>`
 
@@ -158,8 +158,8 @@ One line per observable, testable result, each tagged with the ONE repository
 that delivers it. Every story criterion is covered; every repository has at
 least one. Behaviour only.
 
-- AC-1 [repo: <repository>]: <observable result>
-- AC-2 [repo: <repository>]: <observable result>
+- AC-1 [repo: <owner/name>]: <observable result>
+- AC-2 [repo: <owner/name>]: <observable result>
 
 ## 14. Lead approval
 
